@@ -75,11 +75,17 @@ pub fn existing_pdf_overwrites(
         .collect()
 }
 
-fn render_period(period: &SchoolPeriod, root: &Path, config: &AgendaConfig) -> (String, String) {
+fn render_period(
+    period: &SchoolPeriod,
+    root: &Path,
+    data_dir: Option<&Path>,
+    config: &AgendaConfig,
+) -> (String, String) {
     let ctx = RenderContext {
         root,
         config,
         with_art: true,
+        data_dir,
     };
     let base = period_filename(period);
     if config.booklet.generate_imposed_pdf {
@@ -153,7 +159,7 @@ pub fn prepare_pdf_generation(root: &Path, options: GenerateOptions) -> Result<P
     let mut html_files = Vec::new();
 
     for period in &periods {
-        let (name, html) = render_period(period, root, &config);
+        let (name, html) = render_period(period, root, data_dir, &config);
         fs::write(html_dir.join(&name), html)?;
         html_files.push(name);
     }

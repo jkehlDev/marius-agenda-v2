@@ -363,12 +363,12 @@ fn vacations_page(config: &AgendaConfig) -> String {
 
 pub fn build_reading_pages(period: &SchoolPeriod, ctx: &RenderContext) -> Vec<String> {
     let cover_src = if ctx.with_art {
-        cover_image_src(ctx.root, ctx.config)
+        cover_image_src(ctx.root, ctx.data_dir, ctx.config)
     } else {
         None
     };
     let activities_src = if ctx.with_art {
-        activities_image_src(ctx.root, ctx.config)
+        activities_image_src(ctx.root, ctx.data_dir, ctx.config)
     } else {
         None
     };
@@ -386,7 +386,7 @@ pub fn build_reading_pages(period: &SchoolPeriod, ctx: &RenderContext) -> Vec<St
     ));
     for day in &period.days {
         let mascot = if ctx.with_art {
-            weekday_image_src(ctx.root, ctx.config, day.weekday)
+            weekday_image_src(ctx.root, ctx.data_dir, ctx.config, day.weekday)
         } else {
             None
         };

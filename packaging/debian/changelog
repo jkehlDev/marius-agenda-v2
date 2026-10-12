@@ -1,3 +1,10 @@
+marius-agenda (0.1.3-1) unstable; urgency=medium
+
+  * PDF : illustrations du projet (workspace .marius) embarquées à la génération
+    (corrige images absentes en snap / install paquet).
+
+ -- jkehlDev  Mon, 12 Oct 2026 18:35:00 +0200
+
 marius-agenda (0.1.2-1) unstable; urgency=medium
 
   * Contacts : nom + numéro national (étape année, page vacances PDF).

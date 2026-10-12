@@ -1,5 +1,4 @@
-use agenda_core::{AgendaConfig, IllustrationSlot, WeekdayIndex};
-use agenda_core::resolve_data_dir;
+use agenda_core::{AgendaConfig, IllustrationSlot, WeekdayIndex, effective_data_dir, resolve_data_dir};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -22,7 +21,11 @@ fn file_to_data_uri(abs_path: &Path) -> Option<String> {
     Some(format!("data:{};base64,{}", mime, b64))
 }
 
-fn resolve_slot_file(root: &Path, slot: &IllustrationSlot) -> Option<PathBuf> {
+fn resolve_slot_file(
+    root: &Path,
+    data_dir: Option<&Path>,
+    slot: &IllustrationSlot,
+) -> Option<PathBuf> {
     let candidate = slot
         .print_path
         .as_deref()
@@ -31,7 +34,7 @@ fn resolve_slot_file(root: &Path, slot: &IllustrationSlot) -> Option<PathBuf> {
     if candidate_path.is_absolute() {
         return candidate_path.exists().then_some(candidate_path.to_path_buf());
     }
-    let data_dir = resolve_data_dir(root);
+    let data_dir = effective_data_dir(root, data_dir);
     let from_data = data_dir.join(candidate);
     if from_data.exists() {
         return Some(from_data);
@@ -40,26 +43,47 @@ fn resolve_slot_file(root: &Path, slot: &IllustrationSlot) -> Option<PathBuf> {
     if from_root.exists() {
         return Some(from_root);
     }
+    let from_default = resolve_data_dir(root).join(candidate);
+    if from_default.exists() && from_default != from_data {
+        return Some(from_default);
+    }
     None
 }
 
-pub fn illustration_data_uri(root: &Path, slot: &IllustrationSlot) -> Option<String> {
-    resolve_slot_file(root, slot).and_then(|p| file_to_data_uri(&p))
+pub fn illustration_data_uri(
+    root: &Path,
+    data_dir: Option<&Path>,
+    slot: &IllustrationSlot,
+) -> Option<String> {
+    resolve_slot_file(root, data_dir, slot).and_then(|p| file_to_data_uri(&p))
 }
 
-pub fn cover_image_src(root: &Path, config: &AgendaConfig) -> Option<String> {
-    illustration_data_uri(root, &config.illustrations.cover)
+pub fn cover_image_src(
+    root: &Path,
+    data_dir: Option<&Path>,
+    config: &AgendaConfig,
+) -> Option<String> {
+    illustration_data_uri(root, data_dir, &config.illustrations.cover)
 }
 
-pub fn activities_image_src(root: &Path, config: &AgendaConfig) -> Option<String> {
-    illustration_data_uri(root, &config.illustrations.activities)
+pub fn activities_image_src(
+    root: &Path,
+    data_dir: Option<&Path>,
+    config: &AgendaConfig,
+) -> Option<String> {
+    illustration_data_uri(root, data_dir, &config.illustrations.activities)
 }
 
-pub fn weekday_image_src(root: &Path, config: &AgendaConfig, weekday: WeekdayIndex) -> Option<String> {
+pub fn weekday_image_src(
+    root: &Path,
+    data_dir: Option<&Path>,
+    config: &AgendaConfig,
+    weekday: WeekdayIndex,
+) -> Option<String> {
     config
         .illustrations
         .weekday_slot(weekday)
-        .and_then(|slot| illustration_data_uri(root, slot))
+        .and_then(|slot| illustration_data_uri(root, data_dir, slot))
 }
 
 static FONT_FACE: OnceLock<String> = OnceLock::new();
